@@ -1,0 +1,6 @@
+{
+  "versionCode": 13,
+  "versionName": "2.2",
+  "changelog": "v2.2 更新日志\n· 检查更新源改为GitHub仓库 naiwa-shuati- 固定地址\n· 自己导入题目：粘贴导入 + 文件导入\n· 随机刷、答题卡、清记录、错题单条删、导出记录",
+  "apkUrl": "https://raw.githubusercontent.com/zoutaitai58-pixel/naiwa-shuati-/main/neike.apk"
+}
