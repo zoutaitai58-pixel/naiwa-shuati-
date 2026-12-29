@@ -25,7 +25,7 @@ footer{color:#9aa7b4;font-size:13px;margin-top:34px}
 <h1>奶蛙刷题</h1>
 <p class="sub">刷题、错题、同步，一只奶蛙搞定</p>
 <div class="btns">
-<a class="btn android" id="apkBtn" href="https://gitee.com/Ztt-1076312898/naiwa-shuati/raw/master/%E5%A5%B6%E8%9B%99%E5%88%B7%E9%A2%982.9.10.apk">安卓下载 v2.9.10</a>
+<a class="btn android" id="apkBtn" href="https://gitee.com/Ztt-1076312898/naiwa-shuati/raw/master/%E5%A5%B6%E8%9B%99%E5%88%B7%E9%A2%982.9.11.apk">安卓下载 v2.9.11</a>
 <a class="btn web" href="app/">苹果 / Windows 打开网页版</a>
 </div>
 <p class="note">网页版打开就能刷，登录同一账号，科目和进度自动同步。<br>苹果可添加到主屏幕，Windows 可收藏或固定到任务栏。</p>
@@ -36,15 +36,15 @@ footer{color:#9aa7b4;font-size:13px;margin-top:34px}
 <li>自己导入：粘贴或选文档，自动识别单选多选</li>
 <li>下拉刷新同步，不用单独点</li>
 </ul></div>
-<div class="card"><h2>更新日志</h2><pre>v2.9.10
+<div class="card"><h2>更新日志</h2><pre>v2.9.11
+· 修复更新日志显示
+v2.9.10
 · 图标和开机奶蛙头顶完整显示
 v2.9.9
-· 登录同步保留原记录，下拉刷新同步
-v2.9.8
-· 登录同步带科目进度</pre></div>
+· 登录同步保留原记录，下拉刷新同步</pre></div>
 <footer>奶蛙刷题 · 覆盖安装保留记录</footer>
 </div><script>
-fetch('https://gitee.com/Ztt-1076312898/naiwa-shuati/raw/master/version.json',{cache:'no-store'})
+fetch('./version.json',{cache:'no-store'})
 .then(r=>{if(!r.ok)throw new Error(r.status);return r.json()})
 .then(info=>{const b=document.getElementById('apkBtn');if(info.apkUrl)b.href=info.apkUrl;if(info.versionName)b.textContent='安卓下载 v'+info.versionName;})
 .catch(()=>{});

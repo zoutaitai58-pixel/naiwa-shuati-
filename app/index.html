@@ -148,7 +148,7 @@ const SB_LS='neike-cloud-session';
 let _cloudTimer=null,_cloudBusy=false,_cloudStatus='';
 function cloudSession(){try{return JSON.parse(localStorage.getItem(SB_LS))||null}catch(e){return null}}
 function setCloudSession(v){try{v?localStorage.setItem(SB_LS,JSON.stringify(v)):localStorage.removeItem(SB_LS)}catch(e){}}
-function cloudPayload(){return{app:'奶蛙刷题',sync:1,version:'2.9.10',exportedAt:new Date().toISOString(),attempts:S.attempts,wrong:S.wrong,progress:S.progress,random:S.random,imported:S.imported,deletedSubjects:S.deletedSubjects||[],last:S.last,hasPreset:S.noPreset?0:1}}
+function cloudPayload(){return{app:'奶蛙刷题',sync:1,version:'2.9.11',exportedAt:new Date().toISOString(),attempts:S.attempts,wrong:S.wrong,progress:S.progress,random:S.random,imported:S.imported,deletedSubjects:S.deletedSubjects||[],last:S.last,hasPreset:S.noPreset?0:1}}
 async function sbFetch(path,opts){
  opts=opts||{};const ctl=new AbortController();const timer=setTimeout(()=>ctl.abort(),20000);
  try{
@@ -346,7 +346,7 @@ function deleteWrongOne(qid){
  save();toast(n?'已删除这条错题':'没有这条错题');
  if(view.name==='wrong')render();else if(view.name==='quiz')renderBody(curQ())}
 function exportRecords(){
- const data={app:'奶蛙刷题',version:"2.9.10",exportedAt:new Date().toISOString(),attempts:S.attempts,wrong:S.wrong,progress:S.progress,random:S.random,imported:S.imported,deletedSubjects:S.deletedSubjects||[],last:S.last,hasPreset:S.noPreset?0:1};
+ const data={app:'奶蛙刷题',version:"2.9.11",exportedAt:new Date().toISOString(),attempts:S.attempts,wrong:S.wrong,progress:S.progress,random:S.random,imported:S.imported,deletedSubjects:S.deletedSubjects||[],last:S.last,hasPreset:S.noPreset?0:1};
  const text=JSON.stringify(data,null,2);
  if(window.AndroidExport&&AndroidExport.exportJson){AndroidExport.exportJson(text);toast('记录已导出，看分享/下载');return}
  const blob=new Blob([text],{type:'application/json'});const a=document.createElement('a');
@@ -371,7 +371,7 @@ function b64urlDecode(str){str=str.replace(/-/g,'+').replace(/_/g,'/');while(str
 async function gzipBytes(bytes){const cs=new CompressionStream('gzip');const buf=await new Response(new Blob([bytes]).stream().pipeThrough(cs)).arrayBuffer();return new Uint8Array(buf)}
 async function gunzipBytes(bytes){const ds=new DecompressionStream('gzip');const buf=await new Response(new Blob([bytes]).stream().pipeThrough(ds)).arrayBuffer();return new Uint8Array(buf)}
 async function encodeSyncCode(){
- const payload={app:'奶蛙刷题',sync:1,version:'2.9.10',exportedAt:new Date().toISOString(),attempts:S.attempts,wrong:S.wrong,progress:S.progress,random:S.random,imported:S.imported,deletedSubjects:S.deletedSubjects||[],last:S.last,hasPreset:S.noPreset?0:1};
+ const payload={app:'奶蛙刷题',sync:1,version:'2.9.11',exportedAt:new Date().toISOString(),attempts:S.attempts,wrong:S.wrong,progress:S.progress,random:S.random,imported:S.imported,deletedSubjects:S.deletedSubjects||[],last:S.last,hasPreset:S.noPreset?0:1};
  const raw=new TextEncoder().encode(JSON.stringify(payload));
  if(window.CompressionStream){try{return 'NW1.'+b64urlEncode(await gzipBytes(raw))}catch(e){}}
  return 'NW0.'+b64urlEncode(raw);
@@ -1410,10 +1410,10 @@ document.body.removeChild(ta);
 }
 
 /* ===== 检查更新 ===== */
-const APP_VERSION_CODE=999,APP_VERSION_NAME='2.9.10';
+const APP_VERSION_CODE=999,APP_VERSION_NAME='2.9.11';
 const DEFAULT_UPDATE_URL='https://gitee.com/Ztt-1076312898/naiwa-shuati/raw/master/version.json';
 const UPDATE_FALLBACKS=[DEFAULT_UPDATE_URL,'https://gh-proxy.com/https://raw.githubusercontent.com/zoutaitai58-pixel/naiwa-shuati-/main/version.json','https://fastly.jsdelivr.net/gh/zoutaitai58-pixel/naiwa-shuati-@main/version.json','https://gcore.jsdelivr.net/gh/zoutaitai58-pixel/naiwa-shuati-@main/version.json'];
-const CHANGELOG='v2.9.10\n· 图标和开机奶蛙头顶完整显示\nv2.9.9\n· 登录同步保留原记录，下拉刷新同步\nv2.9.8\n· 登录同步带科目进度';
+const CHANGELOG='v2.9.11\n· 修复更新日志显示\nv2.9.10\n· 图标和开机奶蛙头顶完整显示\nv2.9.9\n· 登录同步保留原记录，下拉刷新同步';
 function updateUrl(){const u=(S.updateUrl||'').trim();return (!u||u.includes('/naigwa-shuati/')||u.includes('example.com')||u.includes('naiwa-shuati-')||u.includes('gh-proxy.com')||u.includes('jsdelivr.net/gh/zoutaitai58-pixel'))?DEFAULT_UPDATE_URL:u}
 function updateCardHtml(){
  return `<div class="card"><div class="row"><div class="grow"><b>版本 v${APP_VERSION_NAME}</b><div class="muted"></div></div>
