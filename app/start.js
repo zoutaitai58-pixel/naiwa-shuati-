@@ -147,17 +147,25 @@ async function boot(){
 boot().catch(e=>{$('app').innerHTML=msg('无法打开本机档案，请重启应用。'+e.message,'bad')});
 
 // --- 检查更新 ---
-const APP_VERSION_CODE=42,APP_VERSION_NAME='3.0.1';
-const UPDATE_URL='https://gitee.com/Ztt-1076312898/naiwa-shuati/raw/master/version.json';
+const APP_VERSION_CODE=43,APP_VERSION_NAME='3.0.2';
+const UPDATE_URLS=[
+ 'https://gitee.com/Ztt-1076312898/naiwa-shuati/raw/master/version.json',
+ 'https://zoutaitai58-pixel.github.io/naiwa-shuati-/version.json',
+ 'https://fastly.jsdelivr.net/gh/zoutaitai58-pixel/naiwa-shuati-@main/version.json',
+ 'https://gcore.jsdelivr.net/gh/zoutaitai58-pixel/naiwa-shuati-@main/version.json'];
 const isWeb=()=>/^https?:$/.test(location.protocol);
 async function checkUpdate(manual){
  if(isWeb()){if(manual)toast('网页版打开即是最新版');return}
- let info;
- try{
-  const res=await fetch(UPDATE_URL,{cache:'no-store'});
-  if(!res.ok)throw new Error(res.status);
-  info=await res.json();
- }catch(e){if(manual)toast('检查更新失败，请稍后再试');return}
+ let info=null;
+ for(const u of UPDATE_URLS){
+  try{
+   const res=await fetch(u,{cache:'no-store'});
+   if(!res.ok)continue;
+   const j=await res.json();
+   if(j&&j.versionCode){info=j;break}
+  }catch(e){}
+ }
+ if(!info){if(manual)toast('检查更新失败，请稍后再试');return}
  if(!info||!(+info.versionCode>APP_VERSION_CODE)){if(manual)toast('已是最新版 v'+APP_VERSION_NAME);return}
  const today=new Date().toDateString();
  if(!manual){

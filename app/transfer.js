@@ -52,7 +52,7 @@ views.import=()=>{
  ${muted(page.filename||'文件中的科目和章节优先，导入前请检查预览。')}${btn('预览识别',previewImport,'primary full top')}`)+
  '<div id="preview">'+preview+'</div>'+panel(`<details><summary>粘贴模板与 Excel 表头</summary><pre>${esc(IMPORT_TEMPLATE)}</pre>${link('复制模板',()=>copyText(IMPORT_TEMPLATE))}<p class="hint">Excel 表头用题干、选项A、选项B、选项C、选项D、答案、解析。请保留选项顺序。</p></details><details><summary>共用选项 JSON 模板</summary><pre>${esc(B1sample)}</pre>${muted('答案索引从 0 开始。通常单选填 answerIndices 数组，共用选项每小问填 answerIndex。')}${link('复制模板',()=>copyText(B1sample))}</details>`)
 };
-const backupObj=()=>({app:'奶蛙刷题',version:'3.0.1',schema:3,exportedAt:new Date().toISOString(),state:S});
+const backupObj=()=>({app:'奶蛙刷题',version:'3.0.2',schema:3,exportedAt:new Date().toISOString(),state:S});
 function exportBackup(){
  const text=JSON.stringify(backupObj());
  if(window.AndroidExport?.exportJson){AndroidExport.exportJson(text);toast('已请求导出，请检查下载目录或分享结果');return}
