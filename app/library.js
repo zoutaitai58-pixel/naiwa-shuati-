@@ -112,11 +112,11 @@ views.review=()=>{
  },k=>pop('练习详情',`<div class="plain">${esc(sliceText(k))}</div>${S.notes[k]?.text?msg(S.notes[k].text):''}<div class="stack">${btn('重做这一项',()=>start(tags[f]+' · 重做',[k],f==='wrong'?'wrong':'redo',cur(k).q.subject),'primary')}${btn(marked(k)?'取消收藏':'收藏',()=>{closePop();toggleStar(k)})}${btn('笔记与纠错',()=>noteEditor(k))}${S.practice[k]?.misses?btn(S.practice[k].archived?'放回错题本':'移到已掌握',()=>{closePop();wrongAction(k)})+btn('删除这条错题',()=>manageAction('删除这条错题？','仅清除当前小题的错题记录和复习计划，保留历史作答。',()=>{S.cuts['item'+k]=Date.now();delete S.practice[k]}),'danger'):''}</div>`))
 };
 views.mine=()=>{
- head('我的','奶蛙刷题 · 3.0.0');
+ head('我的','奶蛙刷题 · 3.0.1');
  const st=stats(allKeys);
  return panel(`<div class="row"><img class="mascot" style="width:64px;height:64px" src="mascot.png" alt=""><div class="grow"><h2>${esc(auth()?.email||'本机学习')}</h2>${muted(cloudLabel())}</div>${ib('right','账号同步',()=>go({name:'account'}))}</div><hr><div class="summary"><div><b>${st.n}</b><small>首答项</small></div><div><b>${st.rate}</b><small>客观首答</small></div><div><b>${allKeys.filter(marked).length}</b><small>收藏</small></div></div>`)
  +panel(row('学习偏好','字体、主题、自动翻页',()=>go({name:'settings'}),'settings')+row('练习记录','分组续做与回顾',()=>go({name:'history'}),'clock','t1')+row('账号与同步',cloudLabel(),()=>go({name:'account'}),'cloud'),'tight')
- +panel(row('导入题目','文档、表格、JSON 或粘贴文字',()=>toImport(),'plus','t1')+row('备份与恢复','导出记录、同步码、导入旧版记录',()=>go({name:'transfer'}),'upload')+row('数据管理','隐藏科目、重置、撤销',()=>go({name:'manage'}),'grid','t2'),'tight')+`<p class="center hint">覆盖旧版后原有记录会自动保留<br>内容用于学习，请以课程指定教材为准。</p>`
+ +panel(row('导入题目','文档、表格、JSON 或粘贴文字',()=>toImport(),'plus','t1')+row('备份与恢复','导出记录、同步码、导入旧版记录',()=>go({name:'transfer'}),'upload')+row('数据管理','隐藏科目、重置、撤销',()=>go({name:'manage'}),'grid','t2')+row('检查更新','当前 v3.0.1',()=>checkUpdate(true),'arrow','t3'),'tight')+`<p class="center hint">覆盖旧版后原有记录会自动保留<br>内容用于学习，请以课程指定教材为准。</p>`
 };
 views.settings=()=>{
  head('学习偏好');const p=S.prefs;

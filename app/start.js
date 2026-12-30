@@ -141,8 +141,30 @@ async function boot(){
  const a=auth();
  if(a){await ensureProfile('user:'+a.user_id);await loadUser('user:'+a.user_id);await adoptGuestIfEmpty()}
  else await loadUser('guest');
- render(0);if(a?.optIn)scheduleSync();
+ render(0);if(a?.optIn)scheduleSync();setTimeout(()=>checkUpdate(false),1500);
  if(scheme.addEventListener)scheme.addEventListener('change',applyTheme);
 }
 boot().catch(e=>{$('app').innerHTML=msg('无法打开本机档案，请重启应用。'+e.message,'bad')});
 
+// --- 检查更新 ---
+const APP_VERSION_CODE=42,APP_VERSION_NAME='3.0.1';
+const UPDATE_URL='https://gitee.com/Ztt-1076312898/naiwa-shuati/raw/master/version.json';
+const isWeb=()=>/^https?:$/.test(location.protocol);
+async function checkUpdate(manual){
+ if(isWeb()){if(manual)toast('网页版打开即是最新版');return}
+ let info;
+ try{
+  const res=await fetch(UPDATE_URL,{cache:'no-store'});
+  if(!res.ok)throw new Error(res.status);
+  info=await res.json();
+ }catch(e){if(manual)toast('检查更新失败，请稍后再试');return}
+ if(!info||!(+info.versionCode>APP_VERSION_CODE)){if(manual)toast('已是最新版 v'+APP_VERSION_NAME);return}
+ const today=new Date().toDateString();
+ if(!manual){
+  try{const seen=JSON.parse(localStorage.getItem('nw3-update-prompt')||'null');
+   if(seen&&seen.code===+info.versionCode&&seen.day===today)return;
+   localStorage.setItem('nw3-update-prompt',JSON.stringify({code:+info.versionCode,day:today}));
+  }catch{}
+ }
+ pop('发现新版 v'+esc(info.versionName||''),`<div class="plain hint">${esc(info.changelog||'').replace(/\n/g,'<br>')}</div><div class="actions">${btn('以后再说',closePop)}${btn('下载更新',()=>{closePop();const u=info.apkUrl;if(window.AndroidExport&&AndroidExport.openUrl)AndroidExport.openUrl(u);else window.open(u,'_blank')},'primary')}</div>`);
+}
