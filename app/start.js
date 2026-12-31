@@ -141,21 +141,27 @@ async function boot(){
  const a=auth();
  if(a){await ensureProfile('user:'+a.user_id);await loadUser('user:'+a.user_id);await adoptGuestIfEmpty()}
  else await loadUser('guest');
- render(0);if(a?.optIn)scheduleSync();setTimeout(()=>checkUpdate(false),1500);
+ render(0);if(a?.optIn)scheduleSync();
+ try{window.AndroidExport&&AndroidExport.hotReady&&AndroidExport.hotReady(HOT_VERSION)}catch{}
+ setTimeout(()=>checkUpdate(false),1500);
  if(scheme.addEventListener)scheme.addEventListener('change',applyTheme);
 }
 boot().catch(e=>{$('app').innerHTML=msg('无法打开本机档案，请重启应用。'+e.message,'bad')});
 
-// --- 检查更新 ---
-const APP_VERSION_CODE=43,APP_VERSION_NAME='3.0.2';
+// --- 检查更新(热更新优先,原生变更才装安装包) ---
+const APP_VERSION_CODE=44,APP_VERSION_NAME='3.1.0',HOT_VERSION=3100;
 const UPDATE_URLS=[
  'https://gitee.com/Ztt-1076312898/naiwa-shuati/raw/master/version.json',
  'https://zoutaitai58-pixel.github.io/naiwa-shuati-/version.json',
  'https://fastly.jsdelivr.net/gh/zoutaitai58-pixel/naiwa-shuati-@main/version.json',
  'https://gcore.jsdelivr.net/gh/zoutaitai58-pixel/naiwa-shuati-@main/version.json'];
 const isWeb=()=>/^https?:$/.test(location.protocol);
-async function checkUpdate(manual){
- if(isWeb()){if(manual)toast('网页版打开即是最新版');return}
+function hotStatus(){try{return window.AndroidExport&&AndroidExport.hotStatus?JSON.parse(AndroidExport.hotStatus()):null}catch{return null}}
+function popRestart(name,log){
+ pop('新版已下载'+(name?' v'+esc(name):''),`<div class="plain hint">${esc(log||'').replace(/\n/g,'<br>')}${log?'<br>':''}重启 APP 就生效，不用装安装包，记录都在。</div><div class="actions">${btn('以后再说',closePop)}${btn('立即重启',()=>{closePop();try{AndroidExport.restartApp()}catch{}},'primary')}</div>`);
+}
+window.__hotDownloaded=(name,log)=>popRestart(name,log);
+async function checkApkUpdate(manual){
  let info=null;
  for(const u of UPDATE_URLS){
   try{
@@ -166,7 +172,7 @@ async function checkUpdate(manual){
   }catch(e){}
  }
  if(!info){if(manual)toast('检查更新失败，请稍后再试');return}
- if(!info||!(+info.versionCode>APP_VERSION_CODE)){if(manual)toast('已是最新版 v'+APP_VERSION_NAME);return}
+ if(!(+info.versionCode>APP_VERSION_CODE)){if(manual)toast('已是最新版 v'+APP_VERSION_NAME);return}
  const today=new Date().toDateString();
  if(!manual){
   try{const seen=JSON.parse(localStorage.getItem('nw3-update-prompt')||'null');
@@ -174,5 +180,20 @@ async function checkUpdate(manual){
    localStorage.setItem('nw3-update-prompt',JSON.stringify({code:+info.versionCode,day:today}));
   }catch{}
  }
- pop('发现新版 v'+esc(info.versionName||''),`<div class="plain hint">${esc(info.changelog||'').replace(/\n/g,'<br>')}</div><div class="actions">${btn('以后再说',closePop)}${btn('下载更新',()=>{closePop();const u=info.apkUrl;if(window.AndroidExport&&AndroidExport.openUrl)AndroidExport.openUrl(u);else window.open(u,'_blank')},'primary')}</div>`);
+ pop('发现新版 v'+esc(info.versionName||''),`<div class="plain hint">${esc(info.changelog||'').replace(/\n/g,'<br>')}<br>这次需要装一次安装包，覆盖安装记录都在。</div><div class="actions">${btn('以后再说',closePop)}${btn('下载更新',()=>{closePop();const u=info.apkUrl;if(window.AndroidExport&&AndroidExport.openUrl)AndroidExport.openUrl(u);else window.open(u,'_blank')},'primary')}</div>`);
+}
+function checkUpdate(manual){
+ if(isWeb()){if(manual)toast('网页版打开即是最新版');return}
+ const st=hotStatus();
+ if(st&&st.pending>0&&st.pending>st.serving){popRestart(st.pendingName,st.pendingLog);return}
+ if(manual&&window.AndroidExport&&AndroidExport.checkHot){
+  toast('正在检查更新…');
+  window.__hotCheckCb=(status,msg)=>{
+   if(status==='downloaded')return; // 原生层已弹重启提示
+   if(status==='busy'){toast('正在检查更新…');return}
+   checkApkUpdate(true);
+  };
+  try{AndroidExport.checkHot(true);return}catch{}
+ }
+ checkApkUpdate(manual);
 }
