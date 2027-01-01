@@ -165,7 +165,7 @@ async function boot(){
 boot().catch(e=>{$('app').innerHTML=msg('无法打开本机档案，请重启应用。'+e.message,'bad')});
 
 // --- 检查更新(热更新优先,原生变更才装安装包) ---
-const APP_VERSION_CODE=44,APP_VERSION_NAME='3.1.1',HOT_VERSION=3110;
+const APP_VERSION_CODE=45,APP_VERSION_NAME='3.1.2',HOT_VERSION=3120;
 const UPDATE_URLS=[
  'https://gitee.com/Ztt-1076312898/naiwa-shuati/raw/master/version.json',
  'https://zoutaitai58-pixel.github.io/naiwa-shuati-/version.json',
