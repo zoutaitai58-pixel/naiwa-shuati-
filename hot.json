@@ -1,13 +1,13 @@
 {
- "hotVersion": 3100,
- "versionName": "3.1.0",
+ "hotVersion": 3110,
+ "versionName": "3.1.1",
  "minNativeCode": 44,
- "changelog": "v3.1.0\n· 以后功能更新重启就行，不用装安装包",
- "sha256": "416e32505705bd022258f0f1fae2af530a5edd03a01c0e3f13c895bf948824c2",
+ "changelog": "v3.1.1\n· 同步最快，答题立刻同步\nv3.1.0\n· 以后功能更新重启就行，不用装安装包\nv3.0.2\n· 修复检查更新",
+ "sha256": "26d1df7956a4c2974b68463ce1ecce24c975abeba4143eb0b9f00735c54182a7",
  "zipUrls": [
-  "https://gitee.com/Ztt-1076312898/naiwa-shuati/raw/master/hot-3100.zip",
-  "https://zoutaitai58-pixel.github.io/naiwa-shuati-/hot-3100.zip",
-  "https://fastly.jsdelivr.net/gh/zoutaitai58-pixel/naiwa-shuati-@main/hot-3100.zip",
-  "https://gcore.jsdelivr.net/gh/zoutaitai58-pixel/naiwa-shuati-@main/hot-3100.zip"
+  "https://gitee.com/Ztt-1076312898/naiwa-shuati/raw/master/hot-3110.zip",
+  "https://zoutaitai58-pixel.github.io/naiwa-shuati-/hot-3110.zip",
+  "https://fastly.jsdelivr.net/gh/zoutaitai58-pixel/naiwa-shuati-@main/hot-3110.zip",
+  "https://gcore.jsdelivr.net/gh/zoutaitai58-pixel/naiwa-shuati-@main/hot-3110.zip"
  ]
 }

@@ -1,6 +1,6 @@
 'use strict';
 const authKey='nw3-auth';
-let syncing=false,cloudTimer=null,syncStatus='',syncRepeat=false,changing=false;
+let syncing=false,cloudTimer=null,syncStatus='',syncRepeat=false,changing=false,lastCloudAt='',syncDirty=false,polling=false;
 function auth(){try{const a=JSON.parse(localStorage.getItem(authKey));return a&&a.user_id&&a.access_token?a:null}catch{return null}}
 function storeAuth(a){if(a)localStorage.setItem(authKey,JSON.stringify(a));else localStorage.removeItem(authKey)}
 function cloudLabel(){const a=auth();return syncStatus||(a?(a.optIn?'自动同步已开启':'本机保存 · 自动同步未开启'):'游客档案 · 仅在本机')}
@@ -34,10 +34,22 @@ async function token(){
  return a
 }
 function scheduleSync(){
- clearTimeout(cloudTimer);if(!auth()?.optIn)return;
+ syncDirty=true;clearTimeout(cloudTimer);if(!auth()?.optIn)return;
  if(syncing){syncRepeat=true;return}
- cloudTimer=setTimeout(()=>syncCloud(true,false).catch(failure),4500);
+ cloudTimer=setTimeout(()=>syncCloud(true,false).catch(failure),600);
  syncStatus='待上传'
+}
+async function pollCloud(){
+ if(polling||syncing||changing||!auth()?.optIn||document.hidden)return;
+ polling=true;
+ try{
+  const a=await token();
+  const rows=await sbFetch('/rest/v1/user_data?user_id=eq.'+encodeURIComponent(a.user_id)+'&select=updated_at',{headers:{Authorization:'Bearer '+a.access_token}});
+  const at=rows?.[0]?.updated_at||'';
+  if(at&&lastCloudAt&&at!==lastCloudAt)syncCloud(true,false).catch(failure);
+  else if(at&&!lastCloudAt)lastCloudAt=at;
+ }catch(e){}
+ finally{polling=false}
 }
 async function syncCloud(upload,manual=true){
  if(syncing||changing)return toast('正在同步，请稍候');
@@ -60,10 +72,7 @@ async function syncCloud(upload,manual=true){
    else{disableSync();throw Error('云端档案格式无法识别，未上传。')}
   }
   if(!manual&&!auth()?.optIn)return;
-  if(syncRepeat||page.name==='quiz'||page.name==='sheet'||page.name==='import'||!$('shade').hidden){
-   syncRepeat=true;syncStatus='退出练习后同步';return
-  }
-  const dest=cloudState?merged(S,cloudState):S,rev=S.updated;
+  const cloudChanged=!!(row&&lastCloudAt&&row.updated_at!==lastCloudAt),dest=cloudState?merged(S,cloudState):S,rev=S.updated;
   if(payload&&payload.attempts){
    const deleted=payload.deletedSubjects||[],importedSubs=new Set(Object.values(dest.imports).map(x=>x.q.subject));
    for(const sub of PRESET_SUBJECTS){
@@ -76,16 +85,19 @@ async function syncCloud(upload,manual=true){
   const saved=await sbFetch(row?url+'&updated_at=eq.'+encodeURIComponent(row.updated_at)+'&select=updated_at':'/rest/v1/user_data?select=updated_at',{
    method:row?'PATCH':'POST',headers:{...headers,Prefer:'return=representation'},
    body:JSON.stringify({...(row?{}:{user_id:a.user_id}),data,updated_at:date})});
-  if(!Array.isArray(saved)||saved.length!==1)throw Error('云端已变化，请重新同步');
+  if(!Array.isArray(saved)||saved.length!==1){syncRepeat=true;throw Error('云端已变化，马上重新同步')}
+  lastCloudAt=date;
   if(user!==owner||auth()?.user_id!==a.user_id)return;
-  if(S.updated===rev&&!['quiz','sheet','import'].includes(page.name)){
-   S=dest;rebuild();await save(false)
+  if(S.updated===rev){
+   syncDirty=false;
+   if(!['quiz','sheet','import'].includes(page.name)&&$('shade').hidden){S=dest;rebuild();await save(false)}
+   else if(cloudChanged)syncRepeat=true;
   }else syncRepeat=true;
   syncStatus='已同步 · '+stamp(Date.now());
   if(manual)toast('同步完成');
   if(['home','account','mine','courses','review'].includes(page.name)&&$('shade').hidden)render()
  }catch(e){syncStatus='同步未完成 · '+e.message;if(manual)toast(syncStatus)}
- finally{syncing=false;if($('status'))$('status').textContent=cloudLabel();if(syncRepeat){syncRepeat=false;clearTimeout(cloudTimer);if(auth()?.optIn)cloudTimer=setTimeout(()=>{if(['quiz','sheet','import'].includes(page.name))scheduleSync();else syncCloud(true,false).catch(failure)},6000)}}
+ finally{syncing=false;if($('status'))$('status').textContent=cloudLabel();if(auth()?.optIn&&(syncRepeat||syncDirty)){syncRepeat=false;clearTimeout(cloudTimer);cloudTimer=setTimeout(()=>syncCloud(true,false).catch(failure),syncStatus.startsWith('同步未完成')?8000:800)}}
 }
 views.account=()=>{
  const a=auth();head('账号与同步');
@@ -142,6 +154,10 @@ async function boot(){
  if(a){await ensureProfile('user:'+a.user_id);await loadUser('user:'+a.user_id);await adoptGuestIfEmpty()}
  else await loadUser('guest');
  render(0);if(a?.optIn)scheduleSync();
+ setInterval(pollCloud,5000);
+ document.addEventListener('visibilitychange',()=>{if(document.hidden){if(syncDirty&&auth()?.optIn)syncCloud(true,false).catch(failure)}else{pollCloud();if(syncDirty)scheduleSync()}});
+ window.addEventListener('online',()=>{if(syncDirty)scheduleSync();pollCloud()});
+ window.addEventListener('pagehide',()=>{if(syncDirty&&auth()?.optIn)syncCloud(true,false).catch(failure)});
  try{window.AndroidExport&&AndroidExport.hotReady&&AndroidExport.hotReady(HOT_VERSION)}catch{}
  setTimeout(()=>checkUpdate(false),1500);
  if(scheme.addEventListener)scheme.addEventListener('change',applyTheme);
@@ -149,7 +165,7 @@ async function boot(){
 boot().catch(e=>{$('app').innerHTML=msg('无法打开本机档案，请重启应用。'+e.message,'bad')});
 
 // --- 检查更新(热更新优先,原生变更才装安装包) ---
-const APP_VERSION_CODE=44,APP_VERSION_NAME='3.1.0',HOT_VERSION=3100;
+const APP_VERSION_CODE=44,APP_VERSION_NAME='3.1.1',HOT_VERSION=3110;
 const UPDATE_URLS=[
  'https://gitee.com/Ztt-1076312898/naiwa-shuati/raw/master/version.json',
  'https://zoutaitai58-pixel.github.io/naiwa-shuati-/version.json',
